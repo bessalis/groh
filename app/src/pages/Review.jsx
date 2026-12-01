@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Button } from '../components/ui'
-import { loadPending, saveReview, loadSummary, OUTCOMES, REASONS, SEASON } from '../lib/review'
+import { loadPending, saveReview, loadSummary, resetPending, isLateReview, OUTCOMES, REASONS, SEASON } from '../lib/review'
 
 // Höstbokslut: ett frö i taget, tre val, sedan en sammanfattning.
 export default function Review({ onDone }) {
@@ -14,6 +14,7 @@ export default function Review({ onDone }) {
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   const [summary, setSummary] = useState(null)
+  const [confirmReset, setConfirmReset] = useState(false)
 
   const bg = 'var(--bg)'
   const cardBg = 'var(--surface)'
@@ -53,6 +54,17 @@ export default function Review({ onDone }) {
     setIndex(i => i + 1)
   }
 
+  // Glömt bokslutet: nollställ det som är kvar och gå vidare till året som kommer.
+  async function startOver() {
+    if (!confirmReset) { setConfirmReset(true); return }
+    setSaving(true); setError('')
+    try {
+      await resetPending(queue.slice(index))
+      setIndex(queue.length)
+    } catch { setError('Kunde inte börja om. Försök igen.') }
+    setSaving(false)
+  }
+
   const chip = (active) => ({
     padding: '10px 14px', borderRadius: '999px', cursor: 'pointer',
     border: '1px solid ' + (active ? muted : border), background: active ? chosenBg : 'transparent', color: text,
@@ -80,7 +92,7 @@ export default function Review({ onDone }) {
             {count('failed') > 0 && <p className="t-small" style={{ color: muted, margin: 0 }}>Det som blev inget ligger i Komposten i Fröarkivet. Där kan du plocka tillbaka det.</p>}
           </div>
         ) : (
-          <p className="t-prose" style={{ color: text }}>Det fanns inga sådder att gå igenom i år.</p>
+          <p className="t-prose" style={{ color: text }}>Det fanns inga sådder att gå igenom för {SEASON}.</p>
         )}
         <p className="t-small" style={{ color: muted, margin: '16px 0' }}>Fröpåsarna står kvar i Fröarkivet, redo för nästa år.</p>
         <Button variant="primary" large full onClick={onDone}>Klar</Button>
@@ -91,6 +103,18 @@ export default function Review({ onDone }) {
   return (
     <div style={page}>
       <Button variant="link" onClick={onDone} style={{ marginBottom: '12px' }}>← Avbryt, fortsätt senare</Button>
+      {isLateReview() && (
+        <div className="card card--muted" style={{ display: 'grid', gap: '6px', marginBottom: '16px' }}>
+          <p className="t-small" style={{ color: text, margin: 0 }}>
+            {confirmReset
+              ? `Fröerna som är kvar (${queue.length - index}) nollställs utan bokslut. Gro-resorna finns kvar på fröets sida.`
+              : `Minns du inte hur ${SEASON} gick? Du kan börja om utan bokslut.`}
+          </p>
+          <Button variant={confirmReset ? 'secondary' : 'link'} onClick={startOver} disabled={saving} style={{ justifySelf: 'start' }}>
+            {confirmReset ? 'Ja, börja om' : 'Börja om utan bokslut'}
+          </Button>
+        </div>
+      )}
       <p className="t-label" style={{ color: muted, margin: '0 0 6px' }}>Höstbokslut {SEASON} · {index + 1} av {queue.length}</p>
       <div aria-hidden="true" style={{ height: 4, borderRadius: 2, background: border, margin: '0 0 20px' }}>
         <div style={{ height: '100%', width: `${(index / queue.length) * 100}%`, background: muted, borderRadius: 2 }} />

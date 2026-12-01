@@ -6,7 +6,8 @@ import { supabase } from '../lib/supabase'
 import { Button, SectionLabel, AiNote } from '../components/ui'
 import { ROMAN } from '../lib/zone'
 import { lastFrost, isoDate, TEMPLATES, STEP_LABELS } from '../lib/timeline'
-import { currentSeason, frostSettings, loadSeason, timelineFor, nextStep, markDone, suggestionFor, addToSeason } from '../lib/sowing'
+import { currentSeason, frostSettings, loadSeason, timelineFor, nextStep, markDone, undoDone, suggestionFor, addToSeason } from '../lib/sowing'
+import UndoRow from '../components/UndoRow'
 import ContainerCards from '../components/ContainerCards'
 import SeedImage from '../components/SeedImage'
 import { loadImageIndex, imageFor } from '../lib/seedImages'
@@ -37,6 +38,7 @@ export default function SowingPlan({ onOpenSeed, onSowingDay }) {
   const [candidates, setCandidates] = useState([])
   const [picked, setPicked] = useState(new Set())
   const [busy, setBusy] = useState('')
+  const [lastDone, setLastDone] = useState(null)   // { plant, step, text } för Ångra
   const [error, setError] = useState('')
 
   const load = async () => {
@@ -59,9 +61,22 @@ export default function SowingPlan({ onOpenSeed, onSowingDay }) {
     return () => { live = false }
   }, [])   // eslint-disable-line react-hooks/exhaustive-deps
 
-  async function done(plant, step) {
+  // Bilden är knappen: tryck på fröet så är steget gjort, med Ångra under.
+  async function done(plant, step, label) {
+    if (busy) return
     setBusy(plant.id); setError('')
-    try { await markDone(plant, step, todayIso); await reload() } catch { setError('Det gick inte att spara.') }
+    try {
+      await markDone(plant, step, todayIso)
+      setLastDone({ plant, step, text: `${label} ${plant.seed.name}: gjort i dag.` })
+      await reload()
+    } catch { setError('Det gick inte att spara.') }
+    setBusy('')
+  }
+
+  async function undo() {
+    if (!lastDone || busy) return
+    setBusy('undo'); setError('')
+    try { await undoDone(lastDone.plant, lastDone.step); setLastDone(null); await reload() } catch { setError('Det gick inte att ångra.') }
     setBusy('')
   }
 
@@ -88,7 +103,7 @@ export default function SowingPlan({ onOpenSeed, onSowingDay }) {
   })
   // Groningen följs per kärl (I kärlen), så den visas inte en gång till här.
   const active = rows.filter(r => r.next && !(r.plant.sowing_id && r.next.step === 'germinate')).sort((a, b) => a.next.date.localeCompare(b.next.date))
-  // I dag: det som ska göras i dag eller redan borde ha gjorts. Bara här finns knappen Gjort.
+  // I dag: det som ska göras i dag eller redan borde ha gjorts. Bara här bockar man av (tryck på fröet).
   const now = active.filter(r => r.next.date <= todayIso)
   const later = active.filter(r => r.next.date > todayIso)
   // Såkalendern: per månad, och inom månaden samma datum och steg samlade.
@@ -126,23 +141,29 @@ export default function SowingPlan({ onOpenSeed, onSowingDay }) {
         <p className="t-body" style={{ margin: 0 }}>Inget i årets sådd än. Välj fröer nedan, så får de en tidslinje.</p>
       )}
 
-      {now.length > 0 && (
+      {(now.length > 0 || lastDone) && (
         <section className="card card--soft" style={{ display: 'grid', gap: '10px' }}>
           <SectionLabel style={{ margin: 0 }}>I dag</SectionLabel>
+          {now.length > 0 && <p className="t-caption" style={{ margin: 0, color: 'var(--text-muted)' }}>Tryck på fröet när du har gjort det.</p>}
           <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: '10px' }}>
             {now.map(r => (
-              <li key={r.plant.id} style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) auto', gap: '8px', alignItems: 'center' }}>
-                <button type="button" className="seed-row" onClick={() => onOpenSeed?.(r.plant.seed)}>
+              <li key={r.plant.id} className="today-row">
+                <button type="button" className="check-thumb" aria-busy={busy === r.plant.id} disabled={Boolean(busy)}
+                  aria-label={`${r.next.label} ${r.plant.seed.name}: markera som gjort i dag`} onClick={() => done(r.plant, r.next.step, r.next.label)}>
                   <Thumb seed={r.plant.seed} />
+                  <span className="check-thumb__ring" aria-hidden="true">{busy === r.plant.id ? '✓' : ''}</span>
+                </button>
+                <button type="button" className="seed-row" style={{ gridTemplateColumns: 'minmax(0, 1fr)' }} onClick={() => onOpenSeed?.(r.plant.seed)}>
                   <span style={{ minWidth: 0 }}>
                     <span className="t-body" style={{ display: 'block' }}>{r.plant.seed.name}</span>
                     <span className="t-caption" style={{ color: 'var(--text-muted)' }}>{r.next.label} {whenText(r.next.date, todayIso)}</span>
                   </span>
                 </button>
-                <Button onClick={() => done(r.plant, r.next.step)} disabled={Boolean(busy)}>{busy === r.plant.id ? 'Sparar …' : 'Gjort'}</Button>
               </li>
             ))}
           </ul>
+          {now.length === 0 && <p className="t-small" style={{ margin: 0 }}>Allt för i dag är gjort.</p>}
+          {lastDone && <UndoRow text={lastDone.text} onUndo={undo} busy={busy === 'undo'} />}
         </section>
       )}
 

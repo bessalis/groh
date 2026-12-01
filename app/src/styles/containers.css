@@ -92,3 +92,37 @@
 .log__entry { display: grid; gap: 4px; }
 .log__tags { font-family: var(--font-body); font-size: var(--text-caption); font-weight: 700; color: var(--text-accent); }
 .log__photo { display: block; width: 100%; max-width: 240px; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius-sm); background: var(--surface-muted); }
+
+/* ── Bilden är knappen (riktning A) ───────────────────────────────────────── */
+.undo-row {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 12px;
+  padding: 4px 4px 4px 12px; border-radius: var(--radius-sm); background: var(--accent-soft);
+}
+.undo-row__text { min-width: 0; }
+.undo-row__actions { display: flex; flex-wrap: wrap; gap: 0 4px; }
+
+/* I dag: fröets bild är bocken. En tom ring visar att den går att trycka på. */
+.check-thumb {
+  all: unset; box-sizing: border-box; position: relative; width: 48px; height: 48px; cursor: pointer;
+  display: grid; place-items: center; border-radius: var(--radius-sm);
+}
+.check-thumb .seed-row__image { width: 44px; height: 44px; }
+.check-thumb__ring {
+  position: absolute; right: -2px; bottom: -2px; width: 20px; height: 20px; border-radius: 50%;
+  display: grid; place-items: center; background: var(--surface); border: 2px solid var(--accent);
+  color: var(--on-accent);
+}
+.check-thumb[aria-busy="true"] .check-thumb__ring { background: var(--accent); }
+.check-thumb:focus-visible { outline: 2px solid var(--text-accent); outline-offset: 2px; }
+.today-row { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 12px; align-items: center; }
+
+/* Tidslinjen: nästa stegs punkt är bocken, steget självt öppnar datumen. */
+.timeline__check {
+  all: unset; box-sizing: border-box; width: 44px; height: 44px; margin: -10px; display: grid; place-items: center;
+  cursor: pointer; border-radius: 50%;
+}
+.timeline__check:focus-visible { outline: 2px solid var(--text-accent); outline-offset: -6px; }
+.timeline__open {
+  all: unset; box-sizing: border-box; display: block; width: 100%; cursor: pointer; min-height: 44px; border-radius: var(--radius-sm);
+}
+.timeline__open:focus-visible { outline: 2px solid var(--text-accent); outline-offset: 2px; }

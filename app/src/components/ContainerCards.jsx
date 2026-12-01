@@ -1,18 +1,18 @@
 // "I kärlen": varje kärl ritas som det ser ut på fönsterbrädan, en ruta per
 // plats med fröets bild. Väntande fröer är dämpade, de som grott syns i full
 // färg med en grodd. Bilden är knappen: tryck på ett frö som tittat fram så är
-// det markerat som grott, med en rad under för att ångra eller öppna fröet.
+// det markerat som grott. Rutan under kärlet uppmanar till det, och efter ett
+// tryck leder den till fröets sida för den som vill ändra.
 // Visas överst i Mina frön och på Årets sådd. Hämtar själv. Skickar sidan med
 // onChange anropas den när något sparats; sidan läser då om och ökar reloadKey.
 
 import { useEffect, useState } from 'react'
 import { Button, SectionLabel, AiNote } from './ui'
-import UndoRow from './UndoRow'
 import MarkDot from './MarkDot'
 import SeedImage from './SeedImage'
 import { Icon } from './Icon'
 import { isoDate } from '../lib/timeline'
-import { journeyKey, phaseOf, sameJourney, setJourneyPhase, setJourneyStep, PHASES } from '../lib/journeys'
+import { journeyKey, phaseOf, sameJourney, setJourneyStep, PHASES } from '../lib/journeys'
 import { loadImageIndex, imageFor } from '../lib/seedImages'
 import { containerLabel, loadActiveSowings, waitingText, dayOf, inContainer, hasGerminated, slotCount } from '../lib/containers'
 import '../styles/containers.css'
@@ -43,23 +43,22 @@ function ContainerCard({ sowing, allPlants, todayIso, imageIndex, onOpenSeed, on
   const chosen = plants.find(p => p.id === selected) || null
 
   // Hela resan: samma frö sått samma dag, också i andra kärl.
-  async function save(plant, germinated) {
+  async function markGerminated(plant) {
     setBusy(true); setError('')
     try {
-      const journey = sameJourney(allPlants, plant)
-      if (germinated) await setJourneyStep(journey, 'germinate', true, todayIso)
-      else await setJourneyPhase({ plants: journey, seedId: plant.seed_id }, 'seed', todayIso)
+      await setJourneyStep(sameJourney(allPlants, plant), 'germinate', true, todayIso)
       await onSaved()
     } catch { setError('Det gick inte att spara.') }
     setBusy(false)
   }
 
   // Bilden är knappen: ett väntande frö markeras som grott direkt. Ett frö som
-  // redan grott ändras inte av ett tryck, raden under visar bara vad som gäller.
+  // redan grott ändras inte av ett tryck. Rutan under säger vad som hände och
+  // leder till fröets sida, där man ändrar (det blir för pilligt här).
   function tap(plant) {
     if (busy) return
     setSelected(plant.id)
-    if (day >= 0 && !hasGerminated(plant)) save(plant, true)
+    if (day >= 0 && !hasGerminated(plant)) markGerminated(plant)
   }
 
   const places = plant => sameJourney(allPlants, plant).reduce((n, p) => n + Math.max(1, p.slots?.length || 0), 0)
@@ -107,16 +106,19 @@ function ContainerCard({ sowing, allPlants, todayIso, imageIndex, onOpenSeed, on
         })}
       </div>
 
-      {chosen ? (
-        <UndoRow text={rowText(chosen)} busy={busy}
-          onUndo={day >= 0 && hasGerminated(chosen) ? () => save(chosen, false) : null}
-          undoLabel={busy ? 'Sparar …' : 'Ångra'}>
-          <Button variant="link" onClick={() => onOpenSeed?.({ ...chosen.seed, _journey: journeyKey(chosen) })}>Fröets sida</Button>
-          <Button variant="link" onClick={() => setSelected(null)}>Klar</Button>
-        </UndoRow>
-      ) : (
-        <p className="t-small tray-card__wait">{waitingText(sowing, todayIso)}</p>
-      )}
+      <div className="t-small tray-card__wait" role="status">
+        {chosen ? (
+          <>
+            <p style={{ margin: 0 }}>{rowText(chosen)}</p>
+            <Button variant="link" onClick={() => onOpenSeed?.({ ...chosen.seed, _journey: journeyKey(chosen) })}>Ändra på fröets sida</Button>
+          </>
+        ) : (
+          <>
+            <p style={{ margin: 0 }}>{waitingText(sowing, todayIso)}</p>
+            {day >= 0 && grown < plants.length && <p className="tray-card__cta">Tryck på en bild för att markera att fröet har grott.</p>}
+          </>
+        )}
+      </div>
       {error && <p role="alert" className="t-small" style={{ color: 'var(--danger-text)', margin: 0 }}>{error}</p>}
     </article>
   )
@@ -146,7 +148,6 @@ export default function ContainerCards({ onOpenSeed, onChange, reloadKey }) {
   return (
     <section style={{ display: 'grid', gap: '10px' }}>
       <SectionLabel style={{ margin: 0 }}>I kärlen</SectionLabel>
-      <p className="t-caption" style={{ margin: 0, color: 'var(--text-muted)' }}>Tryck på fröet som tittat fram.</p>
       {sowings.map(s => (
         <ContainerCard key={s.id} sowing={s} allPlants={allPlants} todayIso={todayIso} imageIndex={imageIndex} onOpenSeed={onOpenSeed} onSaved={saved} />
       ))}

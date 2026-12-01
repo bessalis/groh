@@ -1,8 +1,11 @@
 // Årets sådd på fröets sida: lägg till fröet (mall och första datum, med förslag)
-// och följ tidslinjen. "Gjort" sparar dagens datum, och stegen efter räknas om.
+// och följ tidslinjen. Punkten vid nästa steg är bocken (bilden är knappen):
+// tryck så sparas dagens datum och stegen efter räknas om, med Ångra under.
+// Tryck på ett steg för att flytta det eller ändra datumet.
 
 import { useEffect, useState } from 'react'
 import { Button, SectionLabel } from './ui'
+import UndoRow from './UndoRow'
 import { TEMPLATES } from '../lib/timeline'
 import {
   currentSeason, frostSettings, plantForSeed, suggestionFor, addToSeason, removeFromSeason,
@@ -18,6 +21,7 @@ export default function SeasonCard({ seed, variety, onChanged }) {
   const [plant, setPlant] = useState(undefined)     // undefined = hämtas
   const [form, setForm] = useState(null)            // { template, start } när man lägger till
   const [editing, setEditing] = useState(null)      // { step, date } när ett datum ändras
+  const [lastDone, setLastDone] = useState(null)    // { step, label } för Ångra
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
 
@@ -84,28 +88,32 @@ export default function SeasonCard({ seed, variety, onChanged }) {
       <ol className="timeline">
         {timeline.map(s => {
           const isNext = next?.step === s.step
+          const open = editing?.step === s.step
           return (
             <li key={s.step} className={`timeline__step${s.done ? ' timeline__step--done' : ''}${isNext ? ' timeline__step--next' : ''}`}>
-              <span className="timeline__dot" aria-hidden="true">{s.done ? '✓' : ''}</span>
+              {isNext ? (
+                <button type="button" className="timeline__check" disabled={busy} aria-label={`${s.label}: markera som gjort i dag`}
+                  onClick={() => run(async () => { await markDone(plant, s.step, today()); setLastDone({ step: s.step, label: s.label }); setEditing(null) })}>
+                  <span className="timeline__dot" aria-hidden="true" />
+                </button>
+              ) : (
+                <span className="timeline__dot" aria-hidden="true">{s.done ? '✓' : ''}</span>
+              )}
               <div className="timeline__body">
-                <p className="t-body" style={{ margin: 0 }}>{s.label}</p>
-                <p className="t-caption" style={{ margin: 0, color: 'var(--text-muted)' }}>
-                  {s.done ? `Gjort ${dayText(s.date)}` : `${s.moved ? 'Flyttat till' : 'Runt'} ${dayText(s.date)}`}
-                </p>
-                {editing?.step === s.step && (
+                <button type="button" className="timeline__open" aria-expanded={open}
+                  onClick={() => setEditing(open ? null : { step: s.step, date: s.date })}>
+                  <span className="t-body" style={{ display: 'block' }}>{s.label}</span>
+                  <span className="t-caption" style={{ display: 'block', color: 'var(--text-muted)' }}>
+                    {s.done ? `Gjort ${dayText(s.date)}` : `${s.moved ? 'Flyttat till' : 'Runt'} ${dayText(s.date)}`}
+                  </span>
+                </button>
+                {open && (
                   <div style={{ display: 'flex', gap: '8px', alignItems: 'end', marginTop: '6px', flexWrap: 'wrap' }}>
                     <input className="field-input" type="date" aria-label={`Datum för ${s.label.toLowerCase()}`} value={editing.date}
                       onChange={e => setEditing({ ...editing, date: e.target.value })} style={{ flex: '1 1 160px' }} />
                     <Button onClick={() => run(() => (s.done ? markDone(plant, s.step, editing.date) : movePlanned(plant, s.step, editing.date))).then(() => setEditing(null))}
-                      disabled={busy || !editing.date}>Spara</Button>
-                    <Button variant="ghost" onClick={() => setEditing(null)} disabled={busy}>Avbryt</Button>
-                  </div>
-                )}
-                {editing?.step !== s.step && (
-                  <div style={{ display: 'flex', gap: '4px', flexWrap: 'wrap', marginTop: '2px' }}>
-                    {!s.done && isNext && <Button variant="secondary" onClick={() => run(() => markDone(plant, s.step, today()))} disabled={busy}>Gjort i dag</Button>}
-                    <Button variant="ghost" onClick={() => setEditing({ step: s.step, date: s.date })} disabled={busy}>{s.done ? 'Ändra datum' : 'Flytta'}</Button>
-                    {s.done && <Button variant="ghost" onClick={() => run(() => undoDone(plant, s.step))} disabled={busy}>Ångra</Button>}
+                      disabled={busy || !editing.date}>{s.done ? 'Ändra datum' : 'Flytta'}</Button>
+                    {s.done && <Button variant="ghost" onClick={() => run(() => undoDone(plant, s.step)).then(() => setEditing(null))} disabled={busy}>Inte gjort</Button>}
                   </div>
                 )}
               </div>
@@ -113,6 +121,11 @@ export default function SeasonCard({ seed, variety, onChanged }) {
           )
         })}
       </ol>
+      {lastDone && (
+        <UndoRow text={`${lastDone.label}: gjort i dag.`} busy={busy}
+          onUndo={() => run(async () => { await undoDone(plant, lastDone.step); setLastDone(null) })} />
+      )}
+      {next && !lastDone && <p className="t-caption" style={{ margin: 0, color: 'var(--text-muted)' }}>Tryck på ringen vid {next.label.toLowerCase()} när det är gjort, eller på ett steg för att ändra datumet.</p>}
       {!next && <p className="t-small" style={{ margin: 0 }}>Alla steg är gjorda. Nu får den växa!</p>}
       <p className="t-caption" style={{ color: 'var(--text-muted)', margin: 0 }}>
         Datumen räknas från sista frostdatum ({frost.override ? 'ditt eget' : 'ungefär för din zon'}). Gör du ett steg tidigare eller senare flyttas stegen efter.

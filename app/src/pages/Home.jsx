@@ -5,7 +5,7 @@ import { Button, SectionLabel, AiNote } from '../components/ui'
 import { combinedStatus } from '../lib/aiStatus'
 import { fetchCategories, plantKey } from '../lib/categories'
 import CategoryIcon from '../components/CategoryIcon'
-import { isReviewTime, loadPending, SEASON } from '../lib/review'
+import { isLateReview, loadPending, SEASON } from '../lib/review'
 import illustration from '../assets/home-luktart.webp'
 import grohLogo from '../assets/groh.svg'
 
@@ -34,7 +34,7 @@ export default function Home({ onAdd, onOpenCalendar, onOpenReview, onOpenPlan }
   const gradientStop = 'var(--bg)'
 
   useEffect(() => {
-    if (isReviewTime()) loadPending().then(list => setToReview(list.length)).catch(() => { /* kortet visas inte */ })
+    loadPending().then(list => setToReview(list.length)).catch(() => { /* kortet visas inte */ })
   }, [])
 
   useEffect(() => {
@@ -114,11 +114,23 @@ export default function Home({ onAdd, onOpenCalendar, onOpenReview, onOpenPlan }
         {toReview > 0 && onOpenReview && (
           <section className="card card--feature">
             <p className="t-label" style={{ margin: '0 0 8px', color: 'var(--on-feature)' }}>Höstbokslut {SEASON}</p>
-            <p className="t-heading" style={{ margin: '0 0 6px', color: 'var(--on-feature)' }}>Dags att stänga säsongen</p>
-            <p className="t-small" style={{ margin: '0 0 14px', color: 'var(--on-feature)' }}>
-              Gå igenom {toReview === 1 ? 'årets sådd' : `årets ${toReview} sådder`}: vad blev bra, och vad blev inget? Det du lär dig följer med till nästa år.
-            </p>
-            <Button variant="feature" onClick={onOpenReview}>Börja bokslutet</Button>
+            {isLateReview() ? (
+              <>
+                <p className="t-heading" style={{ margin: '0 0 6px', color: 'var(--on-feature)' }}>Förra året är inte avslutat</p>
+                <p className="t-small" style={{ margin: '0 0 14px', color: 'var(--on-feature)' }}>
+                  {toReview === 1 ? 'En sådd' : `${toReview} sådder`} från {SEASON} väntar. Gör bokslutet, eller börja om utan det så att fröerna står redo för årets sådd.
+                </p>
+                <Button variant="feature" onClick={onOpenReview}>Avsluta {SEASON}</Button>
+              </>
+            ) : (
+              <>
+                <p className="t-heading" style={{ margin: '0 0 6px', color: 'var(--on-feature)' }}>Dags att stänga säsongen</p>
+                <p className="t-small" style={{ margin: '0 0 14px', color: 'var(--on-feature)' }}>
+                  Gå igenom {toReview === 1 ? 'årets sådd' : `årets ${toReview} sådder`}: vad blev bra, och vad blev inget? Det du lär dig följer med till nästa år.
+                </p>
+                <Button variant="feature" onClick={onOpenReview}>Börja bokslutet</Button>
+              </>
+            )}
           </section>
         )}
 

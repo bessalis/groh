@@ -1,12 +1,19 @@
 import { supabase } from './supabase'
 
 // Höstbokslut: gå igenom årets sådder, spara hur det gick och stäng sådden.
-export const SEASON = new Date().getFullYear()
+// September–december gäller det årets säsong. Glömde man det gäller det
+// förra årets säsong från januari till augusti, med möjlighet att börja om
+// utan bokslut (se resetPending).
+export const reviewSeason = (date = new Date()) => date.getFullYear() - (date.getMonth() >= 8 ? 0 : 1)
+export const SEASON = reviewSeason()
 
-// Bokslutet erbjuds från september till och med december.
+/** September–december: det vanliga höstbokslutet. */
 export function isReviewTime(date = new Date()) {
   return date.getMonth() >= 8
 }
+
+/** Januari–augusti: förra årets bokslut blev aldrig gjort. */
+export const isLateReview = (date = new Date()) => !isReviewTime(date)
 
 export const OUTCOMES = {
   good: 'Blev bra',
@@ -34,7 +41,9 @@ export async function loadPending() {
   const reviewed = new Set((done || []).map(r => r.seed_id))
   return (seeds || [])
     .filter(s => !reviewed.has(s.id))
-    .filter(s => (s.sown_date && new Date(s.sown_date).getFullYear() === SEASON) || s.current_phase)
+    // Bara det som såddes den säsongen. Fas utan sådatum (äldre fröer) räknas
+    // bara på hösten, annars skulle årets nya sådder hamna i förra årets bokslut.
+    .filter(s => (s.sown_date ? new Date(s.sown_date).getFullYear() === SEASON : Boolean(s.current_phase) && isReviewTime()))
     .sort((a, b) => (a.sown_date || '').localeCompare(b.sown_date || ''))
 }
 
@@ -75,6 +84,14 @@ export async function saveReview(seed, { outcome, reasons = [], note = '', growA
   }
   const { error: updateError } = await supabase.from('seeds').update(update).eq('id', seed.id)
   if (updateError) throw updateError
+}
+
+/** Börja om utan bokslut: fröerna nollställs och står redo, inget sparas om hur det gick. */
+export async function resetPending(seeds) {
+  const ids = seeds.map(s => s.id)
+  if (!ids.length) return
+  const { error } = await supabase.from('seeds').update({ sown_date: null, current_phase: null }).in('id', ids)
+  if (error) throw error
 }
 
 export async function loadSummary() {

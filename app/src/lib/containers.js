@@ -75,8 +75,10 @@ export async function loadActiveSowings() {
   // Efter höstbokslutet har fröet lämnat kärlet för den säsongen, även om ingen
   // markerade utplantering (t.ex. chili som stod kvar i krukan). Annars skulle
   // platserna se upptagna ut när man sår nästa vår.
+  // Från januari har förra årets plantor lämnat kärlen även utan bokslut.
   const reviewed = new Set((reviews || []).map(r => `${r.seed_id}|${r.season}`))
-  const stillHere = p => p.seeds && !p.seeds.is_archived && !reviewed.has(`${p.seed_id}|${p.season}`)
+  const thisYear = new Date().getFullYear()
+  const stillHere = p => p.seeds && !p.seeds.is_archived && !reviewed.has(`${p.seed_id}|${p.season}`) && !(p.season != null && p.season < thisYear)
   const sowings = (data || [])
     .map(s => ({ ...s, container: s.containers, plants: (s.plants || []).filter(stillHere) }))
     .filter(s => s.container && s.plants.some(inContainer))

@@ -65,12 +65,20 @@ export const hasGerminated = plant => stepDone(plant, 'germinate')
 
 /** Sådder med kärl och plantor. Bara de där något fortfarande står kvar i kärlet. */
 export async function loadActiveSowings() {
-  const { data, error } = await supabase.from('sowings')
-    .select('id, sown_date, note, container_id, containers(*), plants(id, seed_id, season, template, slots, plant_steps(step, planned_date, done_date, note), seeds(*))')
-    .order('sown_date', { ascending: false })
+  const [{ data, error }, { data: reviews }] = await Promise.all([
+    supabase.from('sowings')
+      .select('id, sown_date, note, container_id, containers(*), plants(id, seed_id, season, template, slots, plant_steps(step, planned_date, done_date, note), seeds(*))')
+      .order('sown_date', { ascending: false }),
+    supabase.from('season_reviews').select('seed_id, season'),
+  ])
   if (error) throw error
+  // Efter höstbokslutet har fröet lämnat kärlet för den säsongen, även om ingen
+  // markerade utplantering (t.ex. chili som stod kvar i krukan). Annars skulle
+  // platserna se upptagna ut när man sår nästa vår.
+  const reviewed = new Set((reviews || []).map(r => `${r.seed_id}|${r.season}`))
+  const stillHere = p => p.seeds && !p.seeds.is_archived && !reviewed.has(`${p.seed_id}|${p.season}`)
   const sowings = (data || [])
-    .map(s => ({ ...s, container: s.containers, plants: (s.plants || []).filter(p => p.seeds && !p.seeds.is_archived) }))
+    .map(s => ({ ...s, container: s.containers, plants: (s.plants || []).filter(stillHere) }))
     .filter(s => s.container && s.plants.some(inContainer))
   const varieties = await varietiesFor(sowings.flatMap(s => s.plants.map(p => p.seeds)))
   return sowings.map(s => ({

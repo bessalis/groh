@@ -8,6 +8,8 @@ import { readZone, saveZone, ROMAN } from '../lib/zone'
 import ZonePicker from '../components/ZonePicker'
 import DeleteAccount from '../components/DeleteAccount'
 import FrostSetting from '../components/FrostSetting'
+import ReminderSetting from '../components/ReminderSetting'
+import { forgetThisDevice } from '../lib/push'
 
 export default function Profile({ onLogout, onOpenSeedImages, onOpenAi }) {
   const [user, setUser] = useState(null)
@@ -36,6 +38,8 @@ export default function Profile({ onLogout, onOpenSeedImages, onOpenAi }) {
   }
 
   async function handleLogout() {
+    // Nästa person som loggar in på telefonen ska inte få mina påminnelser.
+    await forgetThisDevice().catch(() => {})
     await supabase.auth.signOut()
     onLogout && onLogout()
   }
@@ -80,6 +84,9 @@ export default function Profile({ onLogout, onOpenSeedImages, onOpenAi }) {
       </div>
       <div className="card card--roomy" style={{ margin: '0 16px 12px' }}>
         <FrostSetting key={zone} />
+      </div>
+      <div className="card card--roomy" style={{ margin: '0 16px 12px' }}>
+        <ReminderSetting />
       </div>
       <div style={{ margin: '0 16px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
         {menuItems.map((item, i) => (

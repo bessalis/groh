@@ -26,6 +26,7 @@ Skriv till Linnéa på svenska. Kod, variabelnamn och commit-meddelanden får va
 - Odlingskärl och sådagar (fas 2, migrering `20261128090000_containers_and_sowings.sql`, `lib/containers.js`): `containers` är användarens kärl (`kind`: `pot`, `tray` med `slots` platser, eller `bed` för friland/pallkrage), med färgdutt (`color`, visas med `--mark-*`-tokens via `components/MarkDot.jsx`) och valfritt namn, annars t.ex. "Gula brättet". Kärlen finns kvar mellan åren; `archived_at` lägger undan. `sowings` är en sådag i ett kärl (`sown_date`). Plantan (`plants`) får `sowing_id` och `slots` (platsnummer, layouten bestämmer odlaren). Sidan `pages/SowingDay.jsx` (Sådag på Årets sådd): välj eller skapa kärl, fyll platserna med fröer i såordning, spara (markerar sådd gjord). Årets sådd visar "I kärlen" per sådd med dag N och en regelbaserad väntetext (`waitingText`, från groningstiden, ingen AI). En planta räknas som kvar i kärlet tills den skolats om, planterats ut eller gallrats.
 - Gro-resor (`lib/journeys.js`, migrering `20261129090000_journeys_and_log.sql`): en resa är samma frö sått samma dag, också i olika kärl (nyckel `seed_id|sådatum`). Resan räknas fram ur `plants` och `plant_steps` och sparas inte för sig; ett steg på resan sparas på alla dess plantor (`setJourneyStep`, `setJourneyPhase`). OG-faserna (Frö → Grodd → Växer → Mogen) räknas fram ur stegen (`PHASE_OF_STEP`), med steget `mature` (blommar eller skördas, inget planerat datum) för Mogen. Trycker man på en fas sparas fasens steg och senare steg ångras om man går bakåt. Fröets sida visar en `JourneyCard` per resa; fröer utan resor visar de gamla faserna på `seeds.current_phase`. Kärlrutorna (`ContainerCards`) markerar grott för hela resan och öppnar fröets sida på rätt resa (`seed._journey`).
 - Snabbloggen (`lib/growthLog.js`, `components/JourneyLog.jsx`): anteckning, förhållanden (`conditions`: cold, warm, dry, wet, low_light, poor_germination, pests) och foto per resa, i `growth_logs` på resans första planta. Fotona komprimeras som påsfotona och ligger i `seed-packets/<user_id>/logs/<plant_id>/`, så de raderas med kontot. Inget i loggen skickas till AI.
+- Påminnelser (fas 2, migrering `20261201090000_push_subscriptions.sql`): samlade pushnotiser via web push, aldrig en per frö. Appen är installerbar (`public/manifest.webmanifest`, ikoner i `public/icons/`, tillfälliga) och `public/sw.js` visar notiserna och cachar ingenting. `lib/push.js` prenumererar och sparar enheten i `push_subscriptions` (endpoint och nycklar, cascade mot användaren); valet `weekly`/`daily` ligger i `user_metadata.reminders`. Profil → Påminnelser (`components/ReminderSetting.jsx`) slår på/av och skickar en test (`/api/push-test`). Utloggning tar bort enheten. Innehållet räknas i `lib/reminderDigest.js` (ren, delas med servern via `lib/plantTimeline.js`): nästa steg per plantering som är dags eller försenat högst 14 dagar (groningskollen är steget `germinate`, så den finns bara när något väntar på att gro), och månadens säsongstips ur `season_tips` i månadens första påminnelse, AI-märkt. Inget aktuellt = ingen notis. `netlify/functions/send-reminders.js` körs kl. 06 UTC varje dag: veckovis går ut på måndagar, daglig bara när något är dags i dag. Ingen AI. På iPhone krävs att appen ligger på hemskärmen (iOS 16.4+). Nycklar i Netlify: `VITE_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`. När appen byggs med Capacitor byts leveransen till APNs/FCM, men innehållet och inställningarna är desamma.
 - Kalendertips sparas på samma sätt: `season_tips` (säsongstext och allmänna tips per zon och månad) och `species_tips` (ett tips per art, zon, månad och fas).
 
 Lokalt behövs `app/.env` med Supabase-adress och nyckel. Kopiera `app/.env.example` och fyll i värdena. I produktion ligger samma variabler i Netlify.
@@ -50,7 +51,14 @@ npm run lint
 
 ## Databas
 
-Projektet ligger i Supabase-regionen Stockholm (eu-north-1). Grundschemat finns i `supabase/migrations/20261028000000_initial_schema.sql`. Nya ändringar görs som migreringsfiler i `supabase/migrations/` med Supabase CLI, så att schemat finns i repot. Varje ny tabell ska ha Row Level Security påslaget och policyer som begränsar läsning och skrivning till rätt användare. Testa mot en separat utvecklingsdatabas, inte produktion.
+Projektet ligger i Supabase-regionen Stockholm (eu-north-1). Grundschemat finns i `supabase/migrations/20261028000000_initial_schema.sql`. Nya ändringar görs som migreringsfiler i `supabase/migrations/` med Supabase CLI, så att schemat finns i repot. Varje ny tabell ska ha Row Level Security påslaget och policyer som begränsar läsning och skrivning till rätt användare.
+
+Två Supabase-projekt i organisationen `groh` (gratisplanen):
+
+- **`groh`** (`jmpjiyriitkiuvltzvcn`): produktion, grooh.netlify.app. Saknar migreringshistorik (migreringarna kördes för hand före december 2026), men schemat är jämfört och identiskt med dev per 1 december 2026.
+- **`groh-dev`** (`tyssbgleooqsaeddghsx`): utveckling, alla migreringar körda i ordning. Netlify ger deploy previews och branch deploys dev-databasens värden för `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` och `SUPABASE_SERVICE_ROLE_KEY`; produktionen har sina egna. Pausas efter en vecka utan aktivitet (väcks i Supabase). E-postbekräftelse är avstängd så att testkonton fungerar direkt.
+
+Arbetsgång för schemaändringar: migreringsfilen körs först i `groh-dev`, testas i previewn, och körs i `groh` först när Linnéa slår ihop PR:en. Ändra aldrig produktionen direkt.
 
 ### Växtdatamodellen (fas 1)
 
@@ -121,4 +129,4 @@ Skriv aldrig typsnittsnamn eller egna storlekar direkt i koden, använd tokens e
 
 ## Kända brister
 
-- Inga kända just nu.
+- `npm run lint` har gamla fel i `pages/AddSeed.jsx` (`ToggleRow` skapas i render) och `netlify/lib/lookup.js` (`useAiQuota` tolkas som en React-hook). Påverkar inte bygget.

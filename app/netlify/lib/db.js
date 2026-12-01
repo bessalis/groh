@@ -229,3 +229,18 @@ export async function deleteAuthUser(id) {
   })
   if (!res.ok) throw new Error(`Auth delete ${res.status} ${await res.text()}`)
 }
+
+export function quoteList(values) {
+  return encodeURIComponent(inList(values))
+}
+
+/** En användare med user_metadata (zon, frostdatum, påminnelser). */
+export async function getAuthUser(id) {
+  const c = config()
+  if (!c) throw new Error('SUPABASE_SERVICE_ROLE_KEY saknas i Netlify')
+  const res = await fetch(`${c.url}/auth/v1/admin/users/${encodeURIComponent(id)}`, {
+    headers: { apikey: c.key, Authorization: `Bearer ${c.key}` },
+  })
+  if (!res.ok) throw new Error(`Auth user ${res.status} ${await res.text()}`)
+  return await res.json()
+}

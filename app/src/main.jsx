@@ -7,3 +7,8 @@ import App from './App.jsx'
 createRoot(document.getElementById('root')).render(
   <StrictMode><App /></StrictMode>
 )
+
+// Service workern visar påminnelserna (public/sw.js). Den cachar ingenting.
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}))
+}

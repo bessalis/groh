@@ -27,7 +27,7 @@
   position: absolute; right: 3px; bottom: 3px; width: 20px; height: 20px; display: grid; place-items: center;
   border-radius: 50%; background: var(--accent); color: var(--on-accent);
 }
-.tray__cell[aria-pressed="true"] { outline: 2px solid var(--text-accent); outline-offset: 1px; }
+.tray__cell[aria-pressed="true"] { outline: 2px solid var(--selected-border); outline-offset: 1px; }
 .tray__cell:focus-visible { outline: 2px solid var(--text-accent); outline-offset: 2px; }
 
 .tray-card__wait { margin: 0; padding: 10px 12px; border-radius: var(--radius-sm); background: var(--accent-soft); }

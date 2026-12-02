@@ -1,8 +1,8 @@
 /* Publika sidor (integritetspolicy, support). Fristående från appen, så att
    butikerna och vem som helst kan läsa dem utan att logga in. Färger som i
    app/src/styles/tokens.css. */
-:root { color-scheme: light dark; --bg: #F2F0E8; --text: #1E2018; --muted: #4E6E44; --line: #D8E4D2; --link: #3B5E35; }
-@media (prefers-color-scheme: dark) { :root { --bg: #12130F; --text: #F2F0E8; --muted: #B8CEB0; --line: #2E4228; --link: #B8CEB0; } }
+:root { color-scheme: light dark; --bg: #F7F2E9; --text: #40352E; --muted: #6A5C52; --line: #DAD5C7; --link: #8A4A35; }
+@media (prefers-color-scheme: dark) { :root { --bg: #22291C; --text: #F4EEDD; --muted: #C9CCB3; --line: #4A5439; --link: #D2D5A7; } }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
 main { max-width: 680px; margin: 0 auto; padding: 32px 20px 64px; }

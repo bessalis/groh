@@ -200,8 +200,8 @@ button.card, a.card {
 }
 .chip[aria-pressed="true"], .chip[aria-checked="true"] {
   background: var(--accent-selected);
-  border: 1px solid var(--accent);
-  color: var(--text);
+  border: 1px solid var(--selected-border);
+  color: var(--selected-text);
   font-weight: 700;
 }
 .chip:focus-visible { outline: 2px solid var(--text-accent); outline-offset: 2px; }
@@ -306,10 +306,11 @@ button.card, a.card {
 .slot__no { color: var(--text-muted); font-weight: 700; }
 .slot--filled { border-style: solid; background: var(--accent-soft); }
 .slot--taken { border-style: solid; background: var(--surface-muted); color: var(--text-muted); cursor: default; }
-/* Vald plats: mossa, kontur och en bock, så att inte bara färgen visar valet. */
-.slot[aria-pressed="true"] { background: var(--accent); border: 2px solid var(--text); color: var(--on-accent); }
-.slot[aria-pressed="true"] .slot__no::after { content: ' ✓'; }
-.slot[aria-pressed="true"] .slot__no { color: var(--on-accent); }
+/* Vald plats: mjuk yta, kontur och etiketten "Vald", så att inte bara färgen
+   visar valet. Val betyder inte att fröet har grott. */
+.slot[aria-pressed="true"] { background: var(--accent-selected); border: 2px solid var(--selected-border); color: var(--selected-text); }
+.slot[aria-pressed="true"] .slot__no::after { content: ' · Vald'; }
+.slot[aria-pressed="true"] .slot__no { color: var(--selected-text); }
 .slot__name { align-self: center; text-align: center; margin-top: auto; margin-bottom: auto; overflow-wrap: anywhere; }
 .slot:focus-visible { outline: 2px solid var(--text-accent); outline-offset: 2px; }
 
@@ -339,7 +340,7 @@ button.card, a.card {
   width: 48px; height: 40px; display: grid; place-items: center; border: 0; border-radius: calc(var(--radius-sm) - 2px);
   background: transparent; color: var(--text-muted); cursor: pointer;
 }
-.view-toggle button[aria-checked="true"] { background: var(--accent); color: var(--on-accent); }
+.view-toggle button[aria-checked="true"] { background: var(--accent-selected); color: var(--selected-text); box-shadow: inset 0 0 0 2px var(--selected-border); }
 .view-toggle button:focus-visible { outline: 2px solid var(--text-accent); outline-offset: 2px; }
 
 .search-field {
@@ -365,7 +366,7 @@ button.card, a.card {
   align-self: end; display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px;
   font-size: var(--text-caption); color: var(--text-muted);
 }
-.pick-card[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: var(--accent-selected); }
+.pick-card[aria-pressed="true"] { border-color: var(--selected-border); box-shadow: inset 0 0 0 1px var(--selected-border); background: var(--accent-selected); color: var(--selected-text); }
 .pick-card[aria-pressed="true"] .pick-card__foot { color: var(--text); font-weight: 700; }
 .pick-card:focus-visible { outline: 2px solid var(--text-accent); outline-offset: 2px; }
 

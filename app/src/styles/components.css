@@ -388,3 +388,11 @@ button.card, a.card {
   flex: 1; min-height: 44px; border: 0; border-radius: 8px; cursor: pointer; color: var(--text); font-family: var(--font-body);
 }
 .login-tab:focus-visible { outline: 2px solid var(--text-accent); outline-offset: 2px; }
+
+/* Testmiljön (groh-dev): ett band överst som följer med när man scrollar */
+.test-banner {
+  position: sticky; top: 0; z-index: 100;
+  padding: calc(4px + env(safe-area-inset-top, 0px)) 12px 4px;
+  background: var(--warn-bg); color: var(--warn-text); border-bottom: 1px solid var(--warn-border);
+  font-family: var(--font-body); font-size: var(--text-small); font-weight: 700; text-align: center;
+}

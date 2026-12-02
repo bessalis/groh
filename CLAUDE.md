@@ -58,7 +58,7 @@ Projektet ligger i Supabase-regionen Stockholm (eu-north-1). Grundschemat finns 
 Två Supabase-projekt i organisationen `groh` (gratisplanen):
 
 - **`groh`** (`jmpjiyriitkiuvltzvcn`): produktion, grooh.netlify.app. Saknar migreringshistorik (migreringarna kördes för hand före december 2026), men schemat är jämfört och identiskt med dev per 1 december 2026.
-- **`groh-dev`** (`tyssbgleooqsaeddghsx`): utveckling, alla migreringar körda i ordning. Netlify ger deploy previews och branch deploys dev-databasens värden för `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` och `SUPABASE_SERVICE_ROLE_KEY`; produktionen har sina egna. Pausas efter en vecka utan aktivitet (väcks i Supabase). E-postbekräftelse är avstängd så att testkonton fungerar direkt.
+- **`groh-dev`** (`tyssbgleooqsaeddghsx`): utveckling, alla migreringar körda i ordning. Netlify ger deploy previews och branch deploys dev-databasens värden för `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` och `SUPABASE_SERVICE_ROLE_KEY`; produktionen har sina egna. Pausas efter en vecka utan aktivitet (väcks i Supabase). När appen går mot groh-dev visar `components/TestBanner.jsx` ett band överst, "Testmiljö, inte dina riktiga fröer" (känns igen på projektets adress, ingen extra variabel). E-postbekräftelse är avstängd så att testkonton fungerar direkt.
 
 Arbetsgång för schemaändringar: migreringsfilen körs först i `groh-dev`, testas i previewn, och körs i `groh` först när Linnéa slår ihop PR:en. Ändra aldrig produktionen direkt.
 

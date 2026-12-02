@@ -4,8 +4,9 @@ import './styles/tokens.css'
 import './styles/typography.css'
 import './styles/components.css'
 import App from './App.jsx'
+import TestBanner from './components/TestBanner.jsx'
 createRoot(document.getElementById('root')).render(
-  <StrictMode><App /></StrictMode>
+  <StrictMode><TestBanner /><App /></StrictMode>
 )
 
 // Service workern visar påminnelserna (public/sw.js). Den cachar ingenting.

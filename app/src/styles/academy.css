@@ -1,0 +1,73 @@
+/* Lilla akademin. Laddas bara med Akademin-fliken. */
+.academy-page {
+  max-width: 390px; margin: 0 auto;
+  padding: 24px 16px calc(100px + env(safe-area-inset-bottom));
+  display: grid; gap: 20px;
+}
+.academy-section { display: grid; gap: 12px; }
+.academy-hero { display: grid; gap: 12px; justify-items: start; }
+.academy-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.academy-row { width: 100%; display: flex; align-items: center; gap: 12px; text-align: left; cursor: pointer; }
+
+/* Lärstigen: en sammanhängande lista med kapitlen */
+.path {
+  list-style: none; margin: 0; padding: 0;
+  border-radius: var(--radius-lg); overflow: hidden;
+  background: var(--surface); border: var(--border);
+}
+.path li + li { border-top: var(--border); }
+.path__item {
+  width: 100%; min-height: 72px; display: flex; align-items: center; gap: 14px;
+  padding: 14px 16px; border: 0; background: none; color: var(--text);
+  text-align: left; cursor: pointer; font-family: var(--font-body);
+}
+.path__item--now { background: var(--accent-soft); }
+.path__item:focus-visible { outline: 2px solid var(--text-accent); outline-offset: -2px; }
+@media (hover: hover) { .path__item:hover { background: var(--surface-muted); } }
+.path__no {
+  flex-shrink: 0; width: 40px; height: 40px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: var(--surface-raised); color: var(--text-muted);
+  font-size: var(--text-small); font-weight: 700;
+}
+.path__item--now .path__no { background: var(--accent); color: var(--on-accent); }
+.path__no--read { background: var(--accent-selected); color: var(--text); border: 1px solid var(--accent); }
+.path__text { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.path__tags { display: flex; gap: 8px; color: var(--text-muted); }
+.path__tag { font-weight: 700; color: var(--text); }
+.path__chevron { color: var(--text-subtle); font-size: 22px; line-height: 1; }
+
+/* Familjerna som små etiketter */
+.family-chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.family-chips li { padding: 4px 10px; border-radius: 999px; background: var(--accent-soft); border: 1px solid var(--accent-border); color: var(--text); }
+
+/* Fördjupningar och övningar */
+.topic-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.topic-grid li { display: flex; }
+.topic-card, .exercise-card {
+  width: 100%; display: grid; align-content: start; gap: 6px;
+  padding: 16px; border-radius: var(--radius-lg); border: var(--border);
+  color: var(--text); text-align: left; cursor: pointer; font-family: var(--font-body);
+}
+.topic-card--warm { background: var(--warm-bg); }
+.topic-card--moss { background: var(--accent-soft); }
+.exercise-card { background: var(--surface-muted); }
+.topic-card__link { margin-top: auto; padding-top: 6px; color: var(--text-accent); font-weight: 700; }
+.topic-card:focus-visible, .exercise-card:focus-visible { outline: 2px solid var(--text-accent); outline-offset: 2px; }
+
+.exercise-steps { margin: 0; padding-left: 22px; display: grid; gap: 8px; }
+
+/* Frågor */
+.quiz { display: grid; gap: 12px; }
+.quiz__options { display: grid; gap: 8px; }
+.quiz__option {
+  min-height: 48px; padding: 10px 14px; border-radius: var(--radius-md);
+  display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  border: 1px solid var(--border-color); background: var(--surface); color: var(--text);
+  font-family: var(--font-body); font-size: var(--text-body); text-align: left; cursor: pointer;
+}
+.quiz__option:focus-visible { outline: 2px solid var(--text-accent); outline-offset: 2px; }
+.quiz__option:disabled { cursor: default; color: var(--text-muted); }
+.quiz__option--right { background: var(--accent-selected); border: 2px solid var(--accent); }
+.quiz__option--wrong { background: var(--warn-bg); border: 2px solid var(--warn-border); }
+.quiz__mark { flex-shrink: 0; font-size: var(--text-caption); font-weight: 700; }

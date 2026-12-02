@@ -105,7 +105,7 @@ export default function App() {
         <SeedDetail seed={selectedSeed} onBack={() => setSelectedSeed(null)} onEdit={seed => { setEditingSeed(seed); setAddingSeed(true) }} />
       )}
       {page === 'calendar' && <Calendar />}
-      {page === 'academy' && <Suspense fallback={null}><Academy onOpenSeed={seed => { goTo('seeds'); setSelectedSeed(seed) }} /></Suspense>}
+      {page === 'academy' && <Suspense fallback={null}><Academy onOpenSeed={seed => { goTo('seeds'); setSelectedSeed(seed) }} onNavigate={goTo} /></Suspense>}
       {page === 'profile' && <Profile onLogout={() => supabase.auth.signOut()} onOpenSeedImages={() => goTo('seed-images')} onOpenAi={() => goTo('ai')} />}
       {page === 'ai' && <AiInfo onBack={() => goTo('profile')} />}
       <AiConsentDialog onReadMore={() => goTo('ai')} />

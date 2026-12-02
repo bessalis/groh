@@ -22,91 +22,121 @@
   --radius-md: 12px;
   --radius-lg: 16px;
 
+  /* Havre och terrakotta (ljust), mossa och jord (mörkt), december 2026. */
+  --havre:      #F7F2E9;
+  --havre-50:   #FFFCF6;
+  --havre-200:  #EEE8DC;
+  --terrakotta: #96533D;
+  --mossa:      #4F6B3A;
+  --mossa-900:  #303A26;
+
   /* ── Rolltokens ───────────────────────────────────────────────────────────
      Använd dessa i komponenterna, inte råpaletten ovan. Ljust läge är standard,
      mörkt läge skriver över under [data-theme="dark"] (sätts av App.jsx).
-     All text ska klara WCAG AA (4,5:1) mot --bg och --surface i båda lägena. */
+     All text ska klara WCAG AA (4,5:1) mot --bg och alla ytor i båda lägena.
+     Arbetsfördelning: terrakotta (--action) är det man gör, mossa (--accent)
+     är det man valt eller det som är gjort, och kärlets färg (--mark-*) är
+     bara kärlets identitet. Valt tillstånd bärs aldrig bara av färg. */
 
   /* Ytor */
-  --bg:              var(--paper-dark);  /* sidans bakgrund */
-  --surface:         #FFFFFF;            /* kort, fält */
-  --surface-muted:   #F6F4EC;            /* bildplats, fasrutor, inaktiva rutor */
-  --surface-raised:  #E8E4DA;            /* runda knappar, platshållare */
-  --border-color:    #E3DFD4;
+  --bg:              var(--havre);       /* sidans bakgrund */
+  --surface:         var(--havre-50);    /* kort, fält */
+  --surface-muted:   var(--havre-200);   /* paneler, bildplats, inaktiva rutor */
+  --surface-raised:  #E5DDCC;            /* runda knappar, platshållare */
+  --border-color:    #E2D9C8;
   --border:          0.5px solid var(--border-color);
 
-  /* Text */
-  --text:            #1E2018;
-  --text-muted:      var(--salvia-600);  /* etiketter, datum. 5,1:1 mot --bg */
-  --text-subtle:     #75836B;            /* inaktiv meny med ikon. 3,5:1 */
-  --text-accent:     #3B5E35;            /* aktivt menyval, länkar */
+  /* Text (kontrast mot svagaste ytan inom parentes) */
+  --text:            #262B1F;            /* 10,7:1 */
+  --text-muted:      #596347;            /* etiketter, datum. 4,7:1 */
+  --text-subtle:     #737B62;            /* inaktiv meny med ikon. 3,3:1 */
+  --text-accent:     #8A4A35;            /* länkar, aktivt menyval. 5,0:1 */
 
-  /* Salvia som accent */
-  --accent:          #3B5E35;            /* primär knapp */
-  --on-accent:       #FFFFFF;
-  --accent-soft:     #E8EDE4;            /* aktiv rad, AI-ruta */
-  --accent-selected: #D4E4CC;            /* valt chip eller alternativ */
-  --accent-border:   #C0D0B8;
-  --accent-icon-bg:  #EDF2EA;            /* ruta bakom ikoner */
+  /* Handling: terrakotta */
+  --action:          var(--terrakotta);  /* primär knapp */
+  --on-action:       var(--havre-50);    /* 5,7:1 */
+
+  /* Val och gjort: mossa */
+  --accent:          var(--mossa);       /* valt, gjort, aktiv fas */
+  --on-accent:       var(--havre-50);    /* 5,9:1 */
+  --accent-soft:     #E9ECDF;            /* aktiv rad, AI-ruta */
+  --accent-selected: #D9E2C6;            /* valt chip eller alternativ */
+  --accent-border:   #A9B98F;
+  --accent-icon-bg:  #EEF0E4;            /* ruta bakom ikoner */
 
   /* Status */
-  --danger:          #C0392B;            /* ta bort-knapp, vit text 5,4:1 */
+  --danger:          #A3283C;            /* ta bort-knapp, vit text, rödare än terrakottan */
   --on-danger:       #FFFFFF;
   --danger-text:     #A03030;
   --warn-text:       #A03030;            /* frostkänslig */
-  --warn-bg:         #FFF0E8;
+  --warn-bg:         #FBEDE4;
   --warn-border:     #E8B8A8;
   --info-text:       #534AB7;            /* förbehandling */
   --info-bg:         #F0EEFF;
   --info-border:     #CECBF6;
   --warm-text:       #7A4E1A;            /* varma etiketter, t.ex. Komposten */
-  --warm-bg:         #F5ECD8;
+  --warm-bg:         #F3E7D3;
 
-  /* Salviakort på startsidan (snabbval, höstbokslut). Samma i båda lägena. */
-  --feature-bg:        #808F73;
-  --feature-bg-strong: #7A896E;
-  --feature-bg-light:  var(--paper-dark);
-  --on-feature:        #11171F;            /* 5,6:1 mot --feature-bg */
+  /* Mosskort på startsidan (snabbval, höstbokslut, välkomstkortet). */
+  --feature-bg:        var(--mossa-900);
+  --feature-bg-strong: #435034;            /* ikonruta på kortet */
+  --feature-bg-light:  var(--havre);
+  --on-feature:        var(--havre);       /* 10,7:1 mot --feature-bg */
 
   --scrim:           rgba(0, 0, 0, 0.45);   /* bakom ljus text över bilder */
 
-  /* Färgduttar på odlingskärl (inte text, alltid med namn bredvid). */
-  --mark-yellow: #E8B830;
+  /* Färgduttar på odlingskärl (inte text, alltid med namn bredvid). Bara
+     dutten och platsrutorna bär kärlets färg, aldrig hela kortet. */
+  --mark-yellow: #C9962A;
   --mark-white:  #FFFFFF;
-  --mark-wine:   #7A2440;
+  --mark-wine:   #8B3658;
   --mark-blue:   #3A6EA5;
   --mark-green:  #4E8A3E;
   --mark-black:  #1E1E1E;
-  --mark-ring:   #75836B;            /* kant runt dutten, syns i båda lägena */
+  --mark-ring:   #737B62;            /* kant runt dutten, syns i båda lägena */
 }
 
 [data-theme="dark"] {
-  --bg:              #12130F;
-  --surface:         #1A1C17;
-  --surface-muted:   #22251E;
-  --surface-raised:  #2A2E24;
-  --border-color:    #2A2E24;
+  --bg:              #1A2015;
+  --surface:         #283021;
+  --surface-muted:   #323C29;
+  --surface-raised:  #38432F;
+  --border-color:    #3E4934;
 
-  --text:            var(--paper-dark);
-  --text-muted:      var(--salvia-400);  /* 6,2:1 */
-  --text-subtle:     #808F73;            /* 5,4:1 */
-  --text-accent:     #9DBA92;            /* 8:1 */
+  --text:            #F1EBDD;            /* 8,5:1 */
+  --text-muted:      #B7C0A0;            /* 5,3:1 */
+  --text-subtle:     #959F80;            /* 3,6:1 */
+  --text-accent:     #E3A084;            /* 4,6:1 */
 
-  --accent:          var(--salvia-600);
-  --accent-soft:     #1E3020;
-  --accent-selected: #2A4030;
-  --accent-border:   #2A3828;
-  --accent-icon-bg:  #1E2A1A;
+  --action:          #D98B6C;            /* terrakotta, ljusare för mörk botten */
+  --on-action:       #1A2015;            /* 6,2:1 */
 
-  --danger-text:     #E28080;
-  --warn-text:       #E28080;
-  --warn-bg:         #301010;
-  --warn-border:     #7A2020;
-  --info-text:       #9F99CC;
-  --info-bg:         #1E1A30;
+  --accent:          #C6CD91;            /* mossa, gulgrön */
+  --on-accent:       #1A2015;            /* 9,9:1 */
+  --accent-soft:     #2F3A24;
+  --accent-selected: #3A4628;
+  --accent-border:   #7C8A58;
+  --accent-icon-bg:  #2C3622;
+
+  --danger:          #F08A94;
+  --on-danger:       #1A2015;
+  --danger-text:     #F0A090;
+  --warn-text:       #F0A090;
+  --warn-bg:         #3A2418;
+  --warn-border:     #7A4030;
+  --info-text:       #B4AEE0;
+  --info-bg:         #24203A;
   --info-border:     #534AB7;
   --warm-text:       var(--warm-200);
-  --warm-bg:         #2A2418;
+  --warm-bg:         #332B1C;
+
+  --feature-bg:        #34402A;
+  --feature-bg-strong: #46542F;
+  --feature-bg-light:  var(--bg);
+  --on-feature:        var(--text);
+
+  --mark-yellow: #E0B450;
+  --mark-wine:   #C48289;
 
   --scrim:           rgba(0, 0, 0, 0.5);
 }
@@ -117,10 +147,10 @@
 [data-season="spring"] { --bg: #F0F4EE; --border-color: #C4D4BE; --season-accent: #4E7244; --season-secondary: #557A4B; }
 [data-season="summer"] { --bg: #F2F3EC; --border-color: #CCCEA8; --season-accent: #5E7030; --season-secondary: #627536; }
 [data-season="autumn"] { --bg: #F3F0EC; --border-color: #D4C8B8; --season-accent: #7A5A30; --season-secondary: #82633A; }
-[data-theme="dark"] [data-season="winter"] { --bg: #0F1110; --surface: #15181A; --border-color: #2A3438; --season-accent: #8BA0A8; --season-secondary: #7A8C94; }
-[data-theme="dark"] [data-season="spring"] { --bg: #0F120E; --surface: #1A1C17; --border-color: #2F3B2A; --season-accent: #7A9E6E; --season-secondary: #9FB892; }
-[data-theme="dark"] [data-season="summer"] { --bg: #12130F; --surface: #1C1D17; --border-color: #3A3D2A; --season-accent: #8BA856; --season-secondary: #A8B87A; }
-[data-theme="dark"] [data-season="autumn"] { --bg: #12100E; --surface: #1C1A16; --border-color: #3A342A; --season-accent: #B4906A; --season-secondary: #B89A73; }
+[data-theme="dark"] [data-season="winter"] { --bg: #1A1F1B; --surface: #2A3022; --border-color: #3A4540; --season-accent: #8BA0A8; --season-secondary: #7A8C94; }
+[data-theme="dark"] [data-season="spring"] { --bg: #1A2015; --surface: #283021; --border-color: #3E4934; --season-accent: #8AAE7E; --season-secondary: #9FB892; }
+[data-theme="dark"] [data-season="summer"] { --bg: #1C2014; --surface: #2A2E1F; --border-color: #444A30; --season-accent: #8BA856; --season-secondary: #A8B87A; }
+[data-theme="dark"] [data-season="autumn"] { --bg: #1E1D16; --surface: #2C2A20; --border-color: #48422F; --season-accent: #B4906A; --season-secondary: #B89A73; }
 
 * {
   box-sizing: border-box;

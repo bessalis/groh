@@ -19,11 +19,13 @@ import './styles/tokens.css'
 const BatchScan = lazy(() => import('./pages/BatchScan'))
 const SeedImages = lazy(() => import('./pages/SeedImages'))
 const SowingDay = lazy(() => import('./pages/SowingDay'))
+const Academy = lazy(() => import('./pages/Academy'))
 
 const NAV_ITEMS = [
   { id: 'home',     label: 'Hem',     icon: 'home'      },
   { id: 'seeds',    label: 'Mina frön', icon: 'myplants' },
   { id: 'calendar', label: 'Kalender', icon: 'calendar'  },
+  { id: 'academy',  label: 'Akademin', icon: 'academy'   },
   { id: 'profile',  label: 'Profil',   icon: 'myprofile' },
 ]
 
@@ -103,6 +105,7 @@ export default function App() {
         <SeedDetail seed={selectedSeed} onBack={() => setSelectedSeed(null)} onEdit={seed => { setEditingSeed(seed); setAddingSeed(true) }} />
       )}
       {page === 'calendar' && <Calendar />}
+      {page === 'academy' && <Suspense fallback={null}><Academy onOpenSeed={seed => { goTo('seeds'); setSelectedSeed(seed) }} onNavigate={goTo} /></Suspense>}
       {page === 'profile' && <Profile onLogout={() => supabase.auth.signOut()} onOpenSeedImages={() => goTo('seed-images')} onOpenAi={() => goTo('ai')} />}
       {page === 'ai' && <AiInfo onBack={() => goTo('profile')} />}
       <AiConsentDialog onReadMore={() => goTo('ai')} />

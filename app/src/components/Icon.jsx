@@ -18,6 +18,7 @@ import List from '../assets/list.svg?react'       // Phosphor (MIT), tillfällig
 import Grid from '../assets/grid.svg?react'       // Phosphor (MIT), tillfällig
 import Search from '../assets/search.svg?react'   // Phosphor (MIT), tillfällig
 import Plus from '../assets/plus.svg?react'       // Phosphor (MIT), tillfällig
+import Academy from '../assets/academy.svg?react' // Phosphor book-open (MIT), tillfällig
 
 // Gränssnittsikonerna ligger som SVG-filer i assets/ med fill="currentColor",
 // samma mönster som CategoryIcon. Färgen tas från color (gärna en token,
@@ -28,7 +29,7 @@ const ICONS = {
   seed: Seed, seedling: Seedling, grown: Grown,
   mature: Mature, water: Water, temperature: Temperature,
   settings: Settings, alerts: Alerts, help: Help,
-  camera: Camera, list: List, grid: Grid, search: Search, plus: Plus,
+  camera: Camera, list: List, grid: Grid, search: Search, plus: Plus, academy: Academy,
 }
 
 // Ikonerna står nästan alltid bredvid en text eller i en knapp med aria-label,

@@ -396,3 +396,4 @@ button.card, a.card {
   background: var(--warn-bg); color: var(--warn-text); border-bottom: 1px solid var(--warn-border);
   font-family: var(--font-body); font-size: var(--text-small); font-weight: 700; text-align: center;
 }
+.welcome-step:not(.welcome-step--done):not(.welcome-step--current) .welcome-step__title { color: var(--text-muted); }

@@ -78,11 +78,6 @@ export default function Home({ onAdd, onOpenCalendar, onOpenReview, onOpenPlan }
 
   useEffect(() => { load() }, [load])
 
-  function plantText(count) {
-    if (count === 0) return 'Inga frön ännu – lägg till ditt första!'
-    if (count === 1) return '1 frö i din samling'
-    return count + ' frön växer fint'
-  }
 
   return (
     <div style={{ background: bg, minHeight: '100vh', maxWidth: '390px', margin: '0 auto', paddingBottom: 'calc(80px + env(safe-area-inset-bottom))', position: 'relative' }}>
@@ -93,10 +88,9 @@ export default function Home({ onAdd, onOpenCalendar, onOpenReview, onOpenPlan }
         {/* topp-gradient för läsbarhet */}
         <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: '220px', background: 'linear-gradient(to bottom, ' + gradientStop + ' 0%, transparent 100%)', pointerEvents: 'none' }} />
 
-        {/* logga + undertext */}
+        {/* logga */}
         <div style={{ position: 'absolute', top: '12px', left: 0, right: 0, textAlign: 'center', zIndex: 1 }}>
           <img src={grohLogo} alt="Groh" style={{ width: '180px', display: 'inline-block' }} className="logo-adapt" />
-          <p style={{ fontSize: '13px', color: muted, margin: '-20px 0 0', textShadow: '0 0 4px var(--bg), 0 0 8px var(--bg), 0 0 12px var(--bg)' }}>{plantText(seedCount)}</p>
         </div>
 
         {/* botten-gradient + snabbkort */}

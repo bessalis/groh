@@ -107,3 +107,29 @@ export async function movePlanned(plant, step, date) {
 }
 
 export { timelineFor, nextStep } from './plantTimeline'
+
+/**
+ * Sådd utan kärl (friland eller när man inte vill hålla reda på kärl): ingen
+ * rad i sowings, bara sådd-steget på årets planta. Finns fröet redan i årets
+ * sådd men inte sått används den raden, annars läggs det till med föreslagen mall.
+ * entries = [{ seed }].
+ */
+export async function sowWithoutContainer({ date, entries, frost, season = currentSeason(new Date(`${date}T12:00:00Z`)) }) {
+  const { data: { user } } = await supabase.auth.getUser()
+  for (const { seed } of entries) {
+    const { data: existing } = await supabase.from('plants')
+      .select('id, seed_id, template, plant_steps(step, done_date)').eq('seed_id', seed.id).eq('season', season)
+      .not('template', 'is', null).order('created_at', { ascending: true })
+    const unsown = (existing || []).find(p => !(p.plant_steps || []).some(s => (s.step === 'sow' || s.step === 'plant_bulb') && s.done_date))
+    let plant = unsown
+    if (!plant) {
+      const template = suggestionFor(seed, null, frost, { season }).template
+      const { data: created, error } = await supabase.from('plants')
+        .insert({ user_id: user.id, seed_id: seed.id, season, template })
+        .select('id, seed_id, template').single()
+      if (error) throw error
+      plant = created
+    }
+    await markDone(plant, plant.template === 'bulb' ? 'plant_bulb' : 'sow', date)
+  }
+}

@@ -31,6 +31,12 @@ const USES = [
     note: 'Tipsen sparas per zon och månad och delas med andra i samma zon.',
   },
   {
+    title: 'Lilla akademin',
+    what: 'Lektionstexten om en art: var den kommer ifrån, dess historia och vilken jord den trivs i. Familjen hämtas från Wikidata, utan AI.',
+    sent: 'Artens namn.',
+    note: 'Texten skrivs först när någon öppnar lektionen, sparas och delas, och märks som AI-utkast tills den har granskats.',
+  },
+  {
     title: 'Illustrationerna',
     what: 'Planscherna i Ernst Haeckels manér görs för hand av Groh! i ChatGPT, en gång per art eller sort.',
     sent: 'Inget av dina uppgifter.',

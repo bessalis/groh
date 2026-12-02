@@ -14,22 +14,30 @@ export default function Login({ onLogin }) {
 
   const bg = 'var(--bg)'
   const cardBg = 'var(--surface)'
-  const text = 'var(--text)'
   const muted = 'var(--text-muted)'
-  const border = 'var(--border-color)'
-  const inputStyle = { width: '100%', background: cardBg, border: '0.5px solid ' + border, borderRadius: '10px', padding: '12px 14px', fontSize: '14px', color: text, fontFamily: 'var(--font-body)', outline: 'none', boxSizing: 'border-box' }
 
   async function handleSubmit() {
-    if (!email || !password) { setError('Fyll i e-post och lösenord'); return }
+    if (!email || !password) { setError('Fyll i e-post och lösenord.'); return }
+    if (mode === 'signup' && password.length < 6) { setError('Lösenordet behöver vara minst 6 tecken.'); return }
     setLoading(true); setError(''); setSuccess('')
     if (mode === 'login') {
       const { error: err } = await supabase.auth.signInWithPassword({ email, password })
-      if (err) { setError('Fel e-post eller lösenord'); setLoading(false); return }
+      if (err) {
+        setError(/confirm/i.test(err.message) ? 'Bekräfta din e-post först. Länken finns i mejlet från Groh!.' : 'Fel e-post eller lösenord.')
+        setLoading(false); return
+      }
       onLogin && onLogin()
     } else {
-      const { error: err } = await supabase.auth.signUp({ email, password })
-      if (err) { setError('Kunde inte skapa konto'); setLoading(false); return }
-      setSuccess('Kolla din e-post för att bekräfta!')
+      const { data, error: err } = await supabase.auth.signUp({ email, password })
+      if (err) {
+        setError(/registered|exists/i.test(err.message) ? 'Det finns redan ett konto med den e-posten. Logga in i stället.'
+          : /password/i.test(err.message) ? 'Lösenordet godtogs inte. Prova ett längre.'
+          : 'Kunde inte skapa kontot. Försök igen om en stund.')
+        setLoading(false); return
+      }
+      // Utan e-postbekräftelse (t.ex. i utvecklingsdatabasen) är man inloggad direkt.
+      if (data?.session) { onLogin && onLogin(); setLoading(false); return }
+      setSuccess('Nästan klart! Bekräfta kontot med länken vi har mejlat dig.')
     }
     setLoading(false)
   }
@@ -46,23 +54,29 @@ export default function Login({ onLogin }) {
         <p className="t-body" style={{ color: muted, margin: 0 }}>Din digitala trädgård</p>
       </div>
       <div className="card card--roomy" style={{ width: '100%' }}>
-        <div style={{ display: 'flex', marginBottom: '24px', background: bg, borderRadius: '10px', padding: '4px' }}>
-          <div onClick={() => { setMode('login'); setError('') }} style={{ flex: 1, padding: '8px', textAlign: 'center', borderRadius: '8px', background: mode === 'login' ? cardBg : 'transparent', cursor: 'pointer', fontSize: '13px', color: text }}>Logga in</div>
-          <div onClick={() => { setMode('signup'); setError('') }} style={{ flex: 1, padding: '8px', textAlign: 'center', borderRadius: '8px', background: mode === 'signup' ? cardBg : 'transparent', cursor: 'pointer', fontSize: '13px', color: text }}>Skapa konto</div>
+        <div role="group" aria-label="Logga in eller skapa konto" style={{ display: 'flex', marginBottom: '24px', background: bg, borderRadius: '10px', padding: '4px' }}>
+          {[['login', 'Logga in'], ['signup', 'Skapa konto']].map(([m, label]) => (
+            <button key={m} type="button" aria-pressed={mode === m} onClick={() => { setMode(m); setError(''); setSuccess('') }}
+              className="t-small login-tab" style={{ background: mode === m ? cardBg : 'transparent' }}>{label}</button>
+          ))}
         </div>
-        <div style={{ marginBottom: '12px' }}>
-          <p style={{ fontSize: '12px', color: muted, margin: '0 0 5px' }}>E-post</p>
-          <input value={email} onChange={e => setEmail(e.target.value)} type="email" placeholder="din@epost.se" style={inputStyle} />
-        </div>
-        <div style={{ marginBottom: '20px' }}>
-          <p style={{ fontSize: '12px', color: muted, margin: '0 0 5px' }}>Lösenord</p>
-          <input value={password} onChange={e => setPassword(e.target.value)} type="password" placeholder="min 6 tecken" style={inputStyle} onKeyDown={e => e.key === 'Enter' && handleSubmit()} />
-        </div>
-        {error && <p style={{ fontSize: '13px', color: 'var(--danger-text)', textAlign: 'center', margin: '0 0 12px' }}>{error}</p>}
-        {success && <p style={{ fontSize: '13px', color: muted, textAlign: 'center', margin: '0 0 12px' }}>{success}</p>}
-        <Button variant="primary" large full onClick={handleSubmit} disabled={loading}>
+        <form onSubmit={e => { e.preventDefault(); handleSubmit() }} noValidate>
+        <label className="field" style={{ marginBottom: '12px' }}>
+          <span className="field-label">E-post</span>
+          <input className="field-input" value={email} onChange={e => setEmail(e.target.value)} type="email" autoComplete="email" placeholder="din@epost.se" />
+        </label>
+        <label className="field" style={{ marginBottom: '20px' }}>
+          <span className="field-label">Lösenord</span>
+          <input className="field-input" value={password} onChange={e => setPassword(e.target.value)} type="password"
+            autoComplete={mode === 'login' ? 'current-password' : 'new-password'} aria-describedby="pw-hint" />
+          <span id="pw-hint" className="field-hint">{mode === 'signup' ? 'Minst 6 tecken.' : ''}</span>
+        </label>
+        {error && <p role="alert" className="t-small" style={{ color: 'var(--danger-text)', textAlign: 'center', margin: '0 0 12px' }}>{error}</p>}
+        {success && <p role="status" className="t-small" style={{ color: muted, textAlign: 'center', margin: '0 0 12px' }}>{success}</p>}
+        <Button type="submit" variant="primary" large full disabled={loading}>
           {loading ? 'Vänta…' : mode === 'login' ? 'Logga in' : 'Skapa konto'}
         </Button>
+        </form>
         {mode === 'signup' && (
           <p className="t-caption" style={{ color: muted, textAlign: 'center', margin: '12px 0 0' }}>
             Så hanterar vi dina uppgifter: <a href="/integritet/" style={{ color: 'inherit' }}>integritetspolicyn</a>.

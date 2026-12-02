@@ -9,7 +9,7 @@ import { Icon } from '../components/Icon'
 import SeedImage from '../components/SeedImage'
 import { loadImageIndex, imageFor } from '../lib/seedImages'
 import { isoDate } from '../lib/timeline'
-import { currentSeason, frostSettings, suggestionFor } from '../lib/sowing'
+import { currentSeason, frostSettings, suggestionFor, sowWithoutContainer } from '../lib/sowing'
 import {
   COLORS, KINDS, DEFAULT_TRAY_SLOTS, containerLabel, slotCount, listContainers, createContainer,
   loadActiveSowings, occupiedSlots, saveSowing,
@@ -91,6 +91,11 @@ function NewContainer({ onCreated, onCancel }) {
   )
 }
 
+// Kärlen är inte obligatoriska: "Utan kärl" sår direkt, utan platser och utan
+// att något syns under I kärlen (friland, eller en kruka man inte vill följa).
+const NO_CONTAINER = { id: null, kind: 'none' }
+const listMode = kind => kind === 'bed' || kind === 'none'
+
 export default function SowingDay({ onDone, onBack }) {
   const season = currentSeason()
   const [containers, setContainers] = useState(null)
@@ -119,7 +124,6 @@ export default function SowingDay({ onDone, onBack }) {
       .then(([c, sowings, s, f]) => {
         if (!live) return
         setContainers(c); setTaken(occupiedSlots(sowings)); setSeeds(s.data || []); setFrost(f)
-        if (!c.length) setCreating(true)
       })
       .catch(() => { if (live) { setContainers([]); setError('Kärlen gick inte att hämta.') } })
     return () => { live = false }
@@ -155,7 +159,7 @@ export default function SowingDay({ onDone, onBack }) {
 
   function pick(seed) {
     setError('')
-    if (container.kind === 'bed') {
+    if (listMode(container.kind)) {
       setBedSeeds(prev => (prev.some(s => s.id === seed.id) ? prev.filter(s => s.id !== seed.id) : [...prev, seed]))
       return
     }
@@ -172,7 +176,7 @@ export default function SowingDay({ onDone, onBack }) {
   }
 
   async function save() {
-    const entries = container.kind === 'bed'
+    const entries = listMode(container.kind)
       ? bedSeeds.map(seed => ({ seed, slots: [] }))
       : Object.values(Object.entries(assigned).reduce((acc, [n, seed]) => {
           (acc[seed.id] ||= { seed, slots: [] }).slots.push(Number(n)); return acc
@@ -180,7 +184,11 @@ export default function SowingDay({ onDone, onBack }) {
     if (!entries.length) { setError('Välj minst ett frö först.'); return }
     if (!date) { setError('Skriv vilket datum du sådde.'); return }
     setBusy(true); setError('')
-    try { await saveSowing({ container, date, entries, frost }); onDone?.() } catch { setError('Sådden gick inte att spara. Försök igen.'); setBusy(false) }
+    try {
+      if (container.kind === 'none') await sowWithoutContainer({ date, entries, frost })
+      else await saveSowing({ container, date, entries, frost })
+      onDone?.()
+    } catch { setError('Sådden gick inte att spara. Försök igen.'); setBusy(false) }
   }
 
   const page = { maxWidth: '390px', margin: '0 auto', padding: '24px 16px calc(100px + env(safe-area-inset-bottom))', display: 'grid', gap: '16px' }
@@ -213,6 +221,14 @@ export default function SowingDay({ onDone, onBack }) {
             })}
           </div>
         )}
+        <button type="button" className="card card--compact" onClick={() => choose(NO_CONTAINER)}
+          style={{ display: 'flex', alignItems: 'center', gap: '12px', textAlign: 'left' }}>
+          <Icon name="seedling" size={24} color="var(--text-muted)" />
+          <span>
+            <span className="t-body" style={{ display: 'block' }}>Utan kärl</span>
+            <span className="t-caption" style={{ color: 'var(--text-muted)' }}>Direkt i jorden, eller när du inte vill hålla reda på kärl</span>
+          </span>
+        </button>
         {creating
           ? <NewContainer onCreated={c => { setContainers(prev => [...prev, c]); choose(c) }} onCancel={() => setCreating(false)} />
           : <Button full onClick={() => setCreating(true)}>+ Nytt kärl</Button>}
@@ -221,14 +237,14 @@ export default function SowingDay({ onDone, onBack }) {
   }
 
   // ── Steg 2: fyll platserna ───────────────────────────────────────────────
-  const chosenIds = new Set(container.kind === 'bed' ? bedSeeds.map(s => s.id) : [])
-  const isPicked = seed => (container.kind === 'bed' ? chosenIds.has(seed.id) : assigned[selected]?.id === seed.id)
-  const filled = container.kind === 'bed' ? bedSeeds.length : Object.keys(assigned).length
+  const chosenIds = new Set(listMode(container.kind) ? bedSeeds.map(s => s.id) : [])
+  const isPicked = seed => (listMode(container.kind) ? chosenIds.has(seed.id) : assigned[selected]?.id === seed.id)
+  const filled = listMode(container.kind) ? bedSeeds.length : Object.keys(assigned).length
   const q = query.trim().toLowerCase()
   const matches = seed => !q || [seed.name, seed.cultivar, seed.supplier, seed.species].some(v => v?.toLowerCase().includes(q))
   const groups = byMonth.map(g => ({ ...g, seeds: g.seeds.filter(matches) })).filter(g => g.seeds.length)
   const noun = container.kind === 'pot' ? 'Din kruka' : 'Ditt brätte'
-  const hint = container.kind === 'bed'
+  const hint = listMode(container.kind)
     ? 'Välj ett eller flera fröer.'
     : selected != null ? 'Välj ett frö för den markerade platsen.'
       : filled ? 'Tryck på en plats för att ändra den.' : 'Tryck på en plats för att välja frö.'
@@ -236,12 +252,12 @@ export default function SowingDay({ onDone, onBack }) {
   return (
     <div style={page}>
       <div>
-        <Button variant="link" onClick={() => setContainer(null)}>← Välj ett annat kärl</Button>
+        <Button variant="link" onClick={() => setContainer(null)}>← Tillbaka</Button>
         <h1 className="t-display-m" style={{ margin: '8px 0 4px', display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <MarkDot color={container.color} large /> {containerLabel(container)}
+          {container.kind === 'none' ? 'Utan kärl' : <><MarkDot color={container.color} large /> {containerLabel(container)}</>}
         </h1>
         <p className="t-small" style={{ margin: 0, color: 'var(--text-muted)' }}>
-          {container.kind === 'bed' ? 'Din sådd på friland' : 'Din sådd, plats för plats'}
+          {container.kind === 'none' ? 'Välj vad du sår.' : container.kind === 'bed' ? 'Din sådd på friland' : 'Din sådd, plats för plats'}
         </p>
       </div>
 
@@ -276,15 +292,15 @@ export default function SowingDay({ onDone, onBack }) {
         </section>
       )}
 
-      {container.kind === 'bed' && bedSeeds.length > 0 && (
+      {listMode(container.kind) && bedSeeds.length > 0 && (
         <p className="t-small" style={{ margin: 0 }}>Valda: {bedSeeds.map(s => s.name).join(', ')}</p>
       )}
 
-      {(container.kind === 'bed' || selected != null) && (
+      {(listMode(container.kind) || selected != null) && (
         <section className="picker" aria-labelledby="picker-title">
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px' }}>
             <h2 id="picker-title" className="t-heading" style={{ margin: 0 }}>
-              {container.kind === 'bed' ? 'Vad sår du?' : `Vad ska stå på plats ${selected}?`}
+              {listMode(container.kind) ? 'Vad sår du?' : `Vad ska stå på plats ${selected}?`}
             </h2>
             {seeds.length > 0 && (
               <div className="view-toggle" role="radiogroup" aria-label="Visa fröerna som">
@@ -354,7 +370,7 @@ export default function SowingDay({ onDone, onBack }) {
       <div style={{ display: 'grid', gap: '10px', borderTop: '1px solid var(--border-color)', paddingTop: '12px' }}>
         <p className="t-small" style={{ margin: 0, color: 'var(--text-muted)' }}>{hint}</p>
         <Button variant="primary" full large onClick={save} disabled={busy}>
-          {busy ? 'Sparar …' : filled ? `Spara sådden (${filled} ${container.kind === 'bed' ? (filled === 1 ? 'frö' : 'fröer') : (filled === 1 ? 'plats' : 'platser')})` : 'Spara sådden'}
+          {busy ? 'Sparar …' : filled ? `Spara sådden (${filled} ${listMode(container.kind) ? (filled === 1 ? 'frö' : 'fröer') : (filled === 1 ? 'plats' : 'platser')})` : 'Spara sådden'}
         </Button>
       </div>
     </div>

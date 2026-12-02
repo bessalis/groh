@@ -131,7 +131,7 @@ export default function SowingPlan({ onOpenSeed, onSowingDay }) {
         </p>
       </div>
 
-      <Button variant="primary" full large onClick={onSowingDay}>Sådag – så i ett kärl</Button>
+      <Button variant="primary" full large onClick={onSowingDay}>Sådag</Button>
 
       {error && <p role="alert" className="t-small" style={{ color: 'var(--danger-text)', margin: 0 }}>{error}</p>}
 

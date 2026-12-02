@@ -10,6 +10,8 @@ import DeleteAccount from '../components/DeleteAccount'
 import FrostSetting from '../components/FrostSetting'
 import ReminderSetting from '../components/ReminderSetting'
 import { forgetThisDevice } from '../lib/push'
+import FeedbackForm from '../components/FeedbackForm'
+import { currentSeason } from '../lib/plantTimeline'
 
 export default function Profile({ onLogout, onOpenSeedImages, onOpenAi }) {
   const [user, setUser] = useState(null)
@@ -69,7 +71,7 @@ export default function Profile({ onLogout, onOpenSeedImages, onOpenAi }) {
           </div>
         </div>
         <div style={{ borderTop: '0.5px solid ' + border, paddingTop: '16px', display: 'flex', justifyContent: 'space-around' }}>
-          {[[seedCount, 'Frön'], ['2026', 'Säsong'], ['Zon ' + ROMAN[zone], chosen ? 'Odlingszon' : 'Antagen zon']].map(([val, lbl]) => (
+          {[[seedCount, 'Frön'], [String(currentSeason()), 'Säsong'], ['Zon ' + ROMAN[zone], chosen ? 'Odlingszon' : 'Antagen zon']].map(([val, lbl]) => (
             <div key={lbl} style={{ textAlign: 'center' }}>
               <p style={{ margin: '0 0 2px', fontSize: 'var(--display-s)', color: muted, fontFamily: 'var(--font-display)', fontWeight: 400, fontStyle: 'normal', letterSpacing: '0.01em' }}>{val}</p>
               <p style={{ margin: 0, fontSize: '11px', color: muted }}>{lbl}</p>
@@ -87,6 +89,9 @@ export default function Profile({ onLogout, onOpenSeedImages, onOpenAi }) {
       </div>
       <div className="card card--roomy" style={{ margin: '0 16px 12px' }}>
         <ReminderSetting />
+      </div>
+      <div className="card card--roomy" style={{ margin: '0 16px 12px' }}>
+        <FeedbackForm page="profil" />
       </div>
       <div style={{ margin: '0 16px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
         {menuItems.map((item, i) => (

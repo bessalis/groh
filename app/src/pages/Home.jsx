@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { callAi } from '../lib/api'
 import { Button, SectionLabel, AiNote } from '../components/ui'
 import { combinedStatus } from '../lib/aiStatus'
 import { fetchCategories, plantKey } from '../lib/categories'
 import CategoryIcon from '../components/CategoryIcon'
+import WelcomeCard from '../components/WelcomeCard'
 import { isLateReview, loadPending, SEASON } from '../lib/review'
 import illustration from '../assets/home-luktart.webp'
 import grohLogo from '../assets/groh.svg'
@@ -37,7 +38,8 @@ export default function Home({ onAdd, onOpenCalendar, onOpenReview, onOpenPlan }
     loadPending().then(list => setToReview(list.length)).catch(() => { /* kortet visas inte */ })
   }, [])
 
-  useEffect(() => {
+  // Laddas om när zonen väljs i välkomstkortet, så att tipsen gäller rätt zon.
+  const load = useCallback(() => {
     const now = new Date()
     const month = now.getMonth()
     // Sent i månaden handlar "viktigt" om nästa månad.
@@ -73,6 +75,8 @@ export default function Home({ onAdd, onOpenCalendar, onOpenReview, onOpenPlan }
         }
       })
   }, [])
+
+  useEffect(() => { load() }, [load])
 
   function plantText(count) {
     if (count === 0) return 'Inga frön ännu – lägg till ditt första!'
@@ -134,12 +138,16 @@ export default function Home({ onAdd, onOpenCalendar, onOpenReview, onOpenPlan }
           </section>
         )}
 
+        <WelcomeCard seedCount={seedCount} onAdd={onAdd} onOpenPlan={onOpenPlan} onZoneChanged={load} />
+
         {/* Att göra nu */}
         <section className="card">
           <SectionLabel as="h3">Att göra nu</SectionLabel>
           {todo === null && <p className="t-small" style={{ color: muted, margin: 0 }}>Kollar dina fröer…</p>}
           {todo?.length === 0 && (
-            <p className="t-prose" style={{ color: text, margin: 0 }}>Inget brådskande den här veckan. Njut av vilan.</p>
+            <p className="t-prose" style={{ color: text, margin: 0 }}>
+              {seedCount === 0 ? 'Här dyker det upp vad som är dags att göra med dina fröer, när du har lagt in några.' : 'Inget brådskande den här veckan. Njut av vilan.'}
+            </p>
           )}
           {todo?.length > 0 && (
             <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: '14px' }}>

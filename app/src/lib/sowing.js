@@ -8,6 +8,7 @@ import { sowingFor } from './packet'
 import { readZone } from './zone'
 import { lastFrost, suggestStart, suggestTemplate, isoDate, TEMPLATES } from './timeline'
 import { currentSeason } from './plantTimeline'
+import { norm } from './duplicates'
 
 export { currentSeason }
 
@@ -77,6 +78,33 @@ export async function addToSeason(seed, { template, start }, season = currentSea
   const { error: stepErr } = await supabase.from('plant_steps').insert({ plant_id: data.id, step: first, planned_date: start })
   if (stepErr) throw stepErr
   return data.id
+}
+
+/**
+ * Snabbväg i Årets sådd: lägg till en gröda med bara namnet. Om fröerna finns
+ * i verkligheten är odlarens sak; det viktiga är att påminnelserna kommer.
+ * Finns redan ett frö med samma namn (inte i komposten) används det i stället.
+ * Sådata saknas, så förslaget blir standardmallen; fröets sida kopplar arten
+ * som för andra fröer inlagda för hand.
+ */
+export async function addByName(name, frostCtx, season = currentSeason()) {
+  const clean = name.trim()
+  if (!clean) throw new Error('empty name')
+  const { data: mine, error: readErr } = await supabase.from('seeds')
+    .select('*').eq('is_archived', false)
+  if (readErr) throw readErr
+  let seed = (mine || []).find(s => norm(s.name) === norm(clean) && !s.cultivar)
+    || (mine || []).find(s => norm(s.name) === norm(clean))
+  if (!seed) {
+    const { data: { user } } = await supabase.auth.getUser()
+    const { data, error } = await supabase.from('seeds')
+      .insert({ name: clean, user_id: user.id, is_archived: false, source: 'manual' })
+      .select('*').single()
+    if (error) throw error
+    seed = data
+  }
+  await addToSeason(seed, suggestionFor(seed, null, frostCtx, { season }), season)
+  return seed
 }
 
 export async function removeFromSeason(plantId) {

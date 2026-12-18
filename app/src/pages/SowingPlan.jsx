@@ -6,7 +6,7 @@ import { supabase } from '../lib/supabase'
 import { Button, SectionLabel, AiNote } from '../components/ui'
 import { ROMAN } from '../lib/zone'
 import { lastFrost, isoDate, TEMPLATES, STEP_LABELS } from '../lib/timeline'
-import { currentSeason, frostSettings, loadSeason, timelineFor, nextStep, markDone, undoDone, suggestionFor, addToSeason } from '../lib/sowing'
+import { currentSeason, frostSettings, loadSeason, timelineFor, nextStep, markDone, undoDone, suggestionFor, addToSeason, addByName } from '../lib/sowing'
 import UndoRow from '../components/UndoRow'
 import ContainerCards from '../components/ContainerCards'
 import SeedImage from '../components/SeedImage'
@@ -40,6 +40,8 @@ export default function SowingPlan({ onOpenSeed, onSowingDay }) {
   const [busy, setBusy] = useState('')
   const [lastDone, setLastDone] = useState(null)   // { plant, step, text } för Ångra
   const [error, setError] = useState('')
+  const [newName, setNewName] = useState('')
+  const [added, setAdded] = useState('')
 
   const load = async () => {
     const [f, season_, seeds] = await Promise.all([
@@ -89,6 +91,19 @@ export default function SowingPlan({ onOpenSeed, onSowingDay }) {
       setPicked(new Set())
       await reload()
     } catch { setError('Alla fröer kunde inte läggas till. Försök igen.') }
+    setBusy('')
+  }
+
+  // Snabbväg: en gröda med bara namnet, utan att gå via Lägg till frö.
+  async function addNamed(e) {
+    e.preventDefault()
+    if (!newName.trim() || busy) return
+    setBusy('named'); setError(''); setAdded('')
+    try {
+      const seed = await addByName(newName, frost, season)
+      setNewName(''); setAdded(`${seed.name} är med i årets sådd.`)
+      await reload()
+    } catch { setError('Det gick inte att lägga till. Försök igen.') }
     setBusy('')
   }
 
@@ -229,6 +244,20 @@ export default function SowingPlan({ onOpenSeed, onSowingDay }) {
           </Button>
         </section>
       )}
+
+      <form className="card" onSubmit={addNamed} style={{ display: 'grid', gap: '10px' }}>
+        <SectionLabel style={{ margin: 0 }}>Saknas något?</SectionLabel>
+        <div className="field">
+          <label className="field-label" htmlFor="add-by-name">Gröda att så {season}</label>
+          <input id="add-by-name" className="field-input" type="text" autoComplete="off" value={newName}
+            onChange={e => { setNewName(e.target.value); setAdded('') }} placeholder="Till exempel sockerärta" />
+          <span className="field-hint">Det räcker med namnet. Du kan fylla i resten på fröets sida.</span>
+        </div>
+        <Button type="submit" full disabled={!newName.trim() || Boolean(busy)}>
+          {busy === 'named' ? 'Lägger till …' : 'Lägg till i årets sådd'}
+        </Button>
+        {added && <p role="status" className="t-caption" style={{ margin: 0, color: 'var(--text-muted)' }}>{added}</p>}
+      </form>
     </div>
   )
 }
